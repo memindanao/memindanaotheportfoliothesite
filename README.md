@@ -13,7 +13,7 @@ The homepage is a game-style menu, inspired by how Super Smash Bros. Melee's men
 
 Each screen has its own URL (`#about`, `#projects`, …), so links and the browser's Back button work.
 
-There's also a music player with songs from my favourite albums, played through YouTube. Nothing plays until you press Play.
+There's also a music player with songs from my favourite albums, played through YouTube.
 
 ## Tech stack
 - React 19 + Vite 6 + TypeScript

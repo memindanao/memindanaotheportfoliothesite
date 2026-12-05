@@ -12,6 +12,26 @@
 .menu-name span {
   display: block; /* phones: EVAN / MINDANAO on two lines */
 }
+/* Background video, zoomed out: shown at 80% so more of the polygons fit, with the edges
+   fading into the navy so there's no hard border. */
+.bg-video {
+  transform: scale(0.8);
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at center, #000 65%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 50% at center, #000 65%, transparent 100%);
+}
+
+/* The hummingbird (the tab icon) after the name, recoloured to match it. The PNG is
+   transparent, so it works as a mask over a sky-blue fill. */
+.menu-name .menu-bird {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 0.18em;
+  vertical-align: -0.02em;
+  background-color: currentColor;
+  -webkit-mask: url("/hummingbird.png") center / contain no-repeat;
+  mask: url("/hummingbird.png") center / contain no-repeat;
+}
 @media (width >= 64rem) {
   .menu-name {
     font-size: clamp(3.5rem, 2rem + 3vw, 5rem);

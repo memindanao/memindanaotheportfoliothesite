@@ -17,9 +17,9 @@ describe("Menu", () => {
     expect(nav.match(/<button/g)).toHaveLength(sections.length);
   });
 
-  it("shows the name on two lines, read out as one name", () => {
+  it("shows the name on two lines, read out as one name, ending in the hummingbird", () => {
     expect(menu).toContain('aria-label="Evan Mindanao"');
-    expect(menu).toMatch(/<span aria-hidden="true">EVAN<\/span><span aria-hidden="true">MINDANAO<\/span>/);
+    expect(menu).toMatch(/<span aria-hidden="true">EVAN<\/span><span aria-hidden="true">MINDANAO<span class="menu-bird"><\/span><\/span>/);
   });
 
   it("has no contact links or resume button on the menu itself", () => {

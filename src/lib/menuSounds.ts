@@ -1,11 +1,11 @@
-// Menu sounds for keyboard use, made in the browser with the Web Audio API (no sound files).
+// Menu sounds for keyboard use and phone taps, made in the browser with the Web Audio API (no sound files).
 // Original sounds in the spirit of a game menu:
 //   move   – a soft tick (↑ / ↓)
 //   open   – a quick three-note sparkle with a faint echo (Enter on an option)
 //   back   – a two-note chime going down (Esc / Backspace / Enter on "Back")
 //   locked – two flat, low notes, for a section that can't be opened yet (unused for now)
 //
-// Only called from key presses, which count as a user gesture, so browsers allow the audio.
+// Only called from key presses and taps, which count as user gestures, so browsers allow the audio.
 // They play through the system audio, so the device's volume scales them.
 
 export type MenuSound = "move" | "open" | "back" | "locked";

@@ -404,6 +404,11 @@ export default function App() {
   const [selected, setSelected] = useState<Id>(() => openFromHash() ?? "about");
   const [open, setOpen] = useState<Id | null>(() => openFromHash());
   const buttons = useRef<Record<string, HTMLButtonElement | null>>({});
+  // How the visitor last pointed: "touch" plays the menu sounds on taps; a mouse stays silent.
+  const lastPointer = useRef("");
+  const tapSound = (kind: "open" | "back") => {
+    if (lastPointer.current === "touch") playMenuSound(kind);
+  };
 
   useEffect(() => {
     document.title = open ? `${label(open)} · Evan Mindanao` : "Evan Mindanao · Computer Science Student";
@@ -440,9 +445,10 @@ export default function App() {
   }, [open]);
 
   // Arrow keys move, Enter opens (native button), Esc / Backspace goes back.
-  // Keyboard use only also plays the menu sounds; mouse clicks and taps stay silent.
+  // Keyboard use also plays the menu sounds (taps do too, see tapSound; mouse clicks stay silent).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      lastPointer.current = "keyboard"; // Enter also fires a click: don't play the sound twice
       if (e.target instanceof HTMLInputElement) return;
       const onButton = (cls: string) => e.target instanceof HTMLElement && e.target.classList.contains(cls);
       if (open) {
@@ -472,10 +478,15 @@ export default function App() {
   }, [open, selected, go]);
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-background text-foreground">
-      {/* Background: the original polygon video, dimmed, desktop only */}
+    <div
+      className="relative min-h-screen overflow-x-clip bg-background text-foreground"
+      onPointerDown={(e) => {
+        lastPointer.current = e.pointerType;
+      }}
+    >
+      {/* Background: the original polygon video, full screen at 80% so the polygons show to the edges. Desktop only. */}
       <video
-        className="bg-video pointer-events-none fixed inset-0 h-full w-full object-cover opacity-30 max-sm:hidden motion-reduce:hidden"
+        className="pointer-events-none fixed inset-0 h-full w-full object-cover opacity-80 max-sm:hidden motion-reduce:hidden"
         autoPlay
         loop
         muted
@@ -506,7 +517,10 @@ export default function App() {
                           }}
                           onMouseEnter={() => setSelected(id)}
                           onFocus={() => setSelected(id)}
-                          onClick={() => go(id)}
+                          onClick={() => {
+                            tapSound("open");
+                            go(id);
+                          }}
                           aria-describedby="menu-blurb"
                           className={`menu-opt w-full text-left ${on ? "menu-opt-on" : ""}`}
                         >
@@ -545,7 +559,14 @@ export default function App() {
           </div>
         ) : (
           <div key={open} className="menu-detail">
-            <button type="button" onClick={() => go(null)} className="menu-back text-sm">
+            <button
+              type="button"
+              onClick={() => {
+                tapSound("back");
+                go(null);
+              }}
+              className="menu-back text-sm"
+            >
               <span>&lt; Back</span>
             </button>
             <h2 className="menu-title mt-6">{label(open)}</h2>

@@ -18,6 +18,7 @@ import {
   sections,
   skills,
 } from "@/lib/content";
+import { playMenuSound } from "@/lib/menuSounds";
 import { MusicPlayer } from "@/components/MusicPlayer";
 import { SocialIcon } from "@/components/SocialIcon";
 
@@ -439,18 +440,28 @@ export default function App() {
   }, [open]);
 
   // Arrow keys move, Enter opens (native button), Esc / Backspace goes back.
+  // Keyboard use only also plays the menu sounds; mouse clicks and taps stay silent.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return;
+      const onButton = (cls: string) => e.target instanceof HTMLElement && e.target.classList.contains(cls);
       if (open) {
         if (e.key === "Escape" || e.key === "Backspace") {
           e.preventDefault();
+          playMenuSound("back");
           go(null);
+        } else if (e.key === "Enter" && onButton("menu-back")) {
+          playMenuSound("back");
         }
+        return;
+      }
+      if (e.key === "Enter" && onButton("menu-opt")) {
+        playMenuSound("open");
         return;
       }
       if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
       e.preventDefault();
+      playMenuSound("move");
       const i = ids.indexOf(selected);
       const next = ids[(i + (e.key === "ArrowDown" ? 1 : ids.length - 1)) % ids.length]!;
       setSelected(next);

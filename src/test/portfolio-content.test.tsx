@@ -20,7 +20,7 @@ describe("Portfolio page content", () => {
   });
 
   it("has the education section with both universities", () => {
-    expect(html).toContain('id="education"');
+    expect(html).toContain('id="view-education"');
     expect(html).toContain("Carleton University");
     expect(html).toContain("Canadian University Dubai");
   });
@@ -38,8 +38,30 @@ describe("Portfolio page content", () => {
   });
 
   it("project cards have no GitHub buttons that all point at the profile page", () => {
-    const projects = html.slice(html.indexOf('id="projects"'), html.indexOf('id="experience"'));
+    const projects = html.slice(html.indexOf('id="view-projects"'), html.indexOf('id="view-experience"'));
+    expect(projects.length).toBeGreaterThan(0);
     expect(projects).not.toContain("github.com/memindanao");
+  });
+
+  it("puts every section in the page, with only About open at first", () => {
+    for (const id of ["about", "projects", "experience", "education", "resume", "contact"]) {
+      expect(html).toContain(`id="view-${id}"`);
+    }
+    expect(html).toMatch(/<section id="view-about"(?![^>]*hidden)/);
+    expect(html).toMatch(/<section id="view-projects"[^>]*hidden/);
+  });
+
+  it("sidebar menu links to every section", () => {
+    expect(aside.length).toBeGreaterThan(0);
+    for (const id of ["about", "projects", "experience", "education", "resume", "contact"]) {
+      expect(aside).toContain(`href="#${id}"`);
+    }
+  });
+
+  it("has none of the removed Lovable effects", () => {
+    for (const cls of ["spotlight", "tilt", "backdrop-texture", "visual-grid", "shadow-glow", "animate-pulse-dot", "animate-eq"]) {
+      expect(html).not.toContain(cls);
+    }
   });
 
   it("uses the repo's own media files, not Lovable's", () => {

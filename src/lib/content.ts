@@ -4,6 +4,10 @@ export const RESUME_URL = "/Evan_Mindanao_Resume.pdf";
 export const GITHUB_URL = "https://github.com/memindanao";
 export const PHOTO_URL = "/photo.jpg";
 
+// Line under the name. Lovable wrote it; Evan hasn't confirmed the wording yet.
+export const TAGLINE =
+  "Third-year Computer Science student at Carleton University, building backends, databases and the occasional silly game.";
+
 export const sections = [
   { id: "about", label: "About" },
   { id: "projects", label: "Projects" },
@@ -27,7 +31,7 @@ export const facts = [
   { label: "Languages", value: "English & Tagalog (Cebuano/Bisaya)" },
   { label: "Ethnicity", value: "Filipino" },
   { label: "Age", value: String(ageOn(BIRTHDATE)) },
-  { label: "Program", value: "Bachelor of Computer Science (Honours) — third year" },
+  { label: "Program", value: "Bachelor of Computer Science (Honours), third year" },
   { label: "University", value: "Carleton University, Ottawa, ON" },
   { label: "Graduating", value: "Class of 2028" },
   { label: "Goal", value: "Finding a Summer 2027 software engineering internship" },
@@ -70,9 +74,9 @@ export const albumMentions = [
 ];
 
 export const games = [
-  { rank: 1, title: "Kingdom Hearts 2", image: "/games/kingdom-hearts-2-logo.png", alt: "Kingdom Hearts 2 — full logo" },
-  { rank: 2, title: "Persona 5", image: "/games/persona-5-hat.png", alt: "Persona 5 — Phantom Thieves hat" },
-  { rank: 3, title: "Super Smash Bros Melee", image: "/games/smash-icon.png", alt: "Super Smash Bros — icon" },
+  { rank: 1, title: "Kingdom Hearts 2", image: "/games/kingdom-hearts-2-logo.png", alt: "Kingdom Hearts 2 logo" },
+  { rank: 2, title: "Persona 5", image: "/games/persona-5-hat.png", alt: "Persona 5 Phantom Thieves hat" },
+  { rank: 3, title: "Super Smash Bros Melee", image: "/games/smash-icon.png", alt: "Super Smash Bros icon" },
 ];
 
 export const gameMentions = [
@@ -92,22 +96,18 @@ export const skills = [
 export const projects = [
   {
     title: "reCASHa",
-    glyph: "$0.99",
-    visual: "visual-1",
     tags: ["Node.js", "Stripe", "JavaScript"],
     points: [
-      "Pay-to-win CAPTCHA — pass 3 rounds of mini-games or pay $0.99 to skip",
+      "Pay-to-win CAPTCHA: pass 3 rounds of mini-games or pay $0.99 to skip",
       "Built 2 of the 6 games: Reaction Time and Aim Trainer",
       "Reaction Time: hit a randomised millisecond window, with fakeouts",
       "Aim Trainer: one round, randomised difficulty, 5–10 targets",
       "Node.js + Stripe for the $0.99 skip payment",
-      "Built at the Stupid Ideas Hackathon, Nov 2026 — both games merged into the main repo",
+      "Built at the Stupid Ideas Hackathon, Nov 2026. Both games merged into the main repo",
     ],
   },
   {
-    title: "Course Scraper — FastAPI Backend",
-    glyph: "GET /courses",
-    visual: "visual-2",
+    title: "Course Scraper: FastAPI Backend",
     tags: ["Python", "FastAPI", "PostgreSQL", "JWT"],
     points: [
       "FastAPI + PostgreSQL backend for searching Carleton courses",
@@ -119,22 +119,19 @@ export const projects = [
     ],
   },
   {
-    title: "Networks Assignment — Sockets & Traceroute",
-    glyph: "$ traceroute",
-    visual: "visual-3",
+    title: "Networks Assignment: Sockets & Traceroute",
     tags: ["Python", "Sockets", "Networking"],
-    points: ["Python", "Socket programming", "Traceroute"],
+    // "Python" and "Socket programming" were dropped: the tags above already say them.
+    points: ["Traceroute"],
   },
   {
-    title: "SSBM Frame Data — Flask & SQLite",
-    glyph: "SELECT *",
-    visual: "visual-4",
+    title: "SSBM Frame Data: Flask & SQLite",
     tags: ["Python", "Flask", "SQLite", "SQL"],
     points: [
       "Flask + SQLite frame data database for Super Smash Bros. Melee",
       "Character frame data, move comparison, frame filter, and matchups",
       "5 characters, 18 moves, 74 character-moves, 10 matchups",
-      "Community notes — post annotations on moves and matchups",
+      "Community notes: post annotations on moves and matchups",
       "Raw SQL throughout, no ORM",
       "COMP 3005 term project, Winter 2026",
     ],
@@ -142,9 +139,29 @@ export const projects = [
 ] as const;
 
 export const experience = [
-  { role: "Community Spaces Crew", org: "Carleton University · Ottawa", dates: "Sep 2026 — present", current: true },
-  { role: "BMS Intern", org: "B Tech Switchgear · Dubai, UAE", dates: "Jun — Aug 2025", current: false },
-  { role: "Information Technology Specialist", org: "Binghalib Technology · Dubai, UAE", dates: "Jun — Jul 2022", current: false },
+  { role: "Community Spaces Crew", org: "Carleton University · Ottawa", dates: "Sep 2026 – present", current: true },
+  { role: "BMS Intern", org: "B Tech Switchgear · Dubai, UAE", dates: "Jun – Aug 2025", current: false },
+  { role: "Information Technology Specialist", org: "Binghalib Technology · Dubai, UAE", dates: "Jun – Jul 2022", current: false },
+];
+
+export const education = [
+  {
+    school: "Carleton University",
+    dates: "Sep 2025 – Apr 2028 (expected)",
+    degree: null,
+    courses: [
+      { code: "COMP 2404", name: "C++", status: "Completed" },
+      { code: "COMP 3005", name: "Databases / SQL", status: "Completed" },
+      { code: "COMP 3004", name: "Object-Oriented Software Engineering", status: "In progress" },
+      { code: "COMP 3203", name: "Computer Networking", status: "In progress" },
+    ],
+  },
+  {
+    school: "Canadian University Dubai",
+    dates: "Sep 2023 – May 2025",
+    degree: "Bachelor of Science, Computer Science",
+    courses: [],
+  },
 ];
 
 export const contacts = [

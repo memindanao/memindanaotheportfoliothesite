@@ -5,7 +5,8 @@
 @import "tailwindcss" source(none);
 @source "../src";
 
-@custom-variant dark (&:is(.dark *));
+/* Screens tall enough for the roomier sidebar; shorter laptops get a compact one. */
+@custom-variant tall (@media (min-height: 860px));
 
 /*
  * Navy portfolio design system. Every colour is an oklch token on :root and is
@@ -13,36 +14,22 @@
  */
 @theme inline {
   --font-sans: "Courier New", Courier, ui-monospace, monospace;
-  --font-display: "Courier New", Courier, ui-monospace, monospace;
   --font-mono: "Courier New", Courier, ui-monospace, monospace;
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-sm: 2px;
+  --radius: 4px;
+  --radius-md: 6px;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
-  --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-ring-offset-background: var(--background);
 
   --color-navy-950: var(--navy-950);
   --color-navy-900: var(--navy-900);
@@ -50,18 +37,12 @@
   --color-navy-700: var(--navy-700);
   --color-cream: var(--cream);
   --color-sky: var(--sky);
-  --color-success: var(--success);
-  --color-overlay: var(--overlay);
 
   --animate-letter-in: letter-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  --animate-caret: caret 1s steps(1) infinite;
-  --animate-pulse-dot: pulse-dot 1.8s ease-out infinite;
-  --animate-eq: eq 1.1s ease-in-out infinite;
+  --animate-caret: caret 1s steps(1) 8;
 }
 
 :root {
-  --radius: 0.75rem;
-
   /* Navy palette (from the original site) */
   --navy-950: oklch(0.16 0.036 258);
   --navy-900: oklch(0.215 0.052 259.4);
@@ -69,46 +50,20 @@
   --navy-700: oklch(0.345 0.074 255.4);
   --cream: oklch(0.944 0.015 257.2);
   --sky: oklch(0.828 0.111 230.3);
-  --success: oklch(0.8 0.17 152);
-  --overlay: oklch(0.12 0.03 260 / 0.7);
 
   --background: var(--navy-900);
   --foreground: var(--cream);
   --card: oklch(0.17 0.038 258 / 0.78);
-  --card-foreground: var(--cream);
-  --popover: var(--navy-950);
-  --popover-foreground: var(--cream);
   --primary: var(--sky);
   --primary-foreground: var(--navy-950);
-  --secondary: var(--navy-800);
-  --secondary-foreground: var(--cream);
   --muted: var(--navy-800);
   --muted-foreground: oklch(0.76 0.03 257);
-  --accent: oklch(0.828 0.111 230.3 / 0.14);
-  --accent-foreground: var(--sky);
-  --destructive: oklch(0.66 0.2 25);
-  --destructive-foreground: var(--cream);
+  --accent: oklch(0.828 0.111 230.3 / 0.12);
   --border: var(--navy-700);
-  --input: var(--navy-700);
   --ring: var(--sky);
 
-  --glow-hero: radial-gradient(
-    60rem 40rem at 12% 0%,
-    oklch(0.828 0.111 230.3 / 0.16),
-    transparent 60%
-  );
-  --glow-secondary: radial-gradient(
-    40rem 30rem at 95% 35%,
-    oklch(0.6 0.12 250 / 0.12),
-    transparent 65%
-  );
-  --dot-color: oklch(0.944 0.015 257.2 / 0.09);
-  --shadow-glow: 0 0 0 1px oklch(0.828 0.111 230.3 / 0.25),
-    0 20px 50px -20px oklch(0.828 0.111 230.3 / 0.35);
-  --gradient-visual-1: linear-gradient(135deg, var(--navy-700), var(--navy-950) 70%);
-  --gradient-visual-2: linear-gradient(200deg, oklch(0.4 0.09 240), var(--navy-950) 70%);
-  --gradient-visual-3: linear-gradient(160deg, oklch(0.36 0.08 220), var(--navy-950) 75%);
-  --gradient-visual-4: linear-gradient(110deg, oklch(0.38 0.08 265), var(--navy-950) 70%);
+  /* One easing for everything that moves: fast start, soft landing. */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 @layer base {
@@ -116,85 +71,39 @@
     border-color: var(--color-border);
   }
   html {
-    scroll-padding-top: 6rem;
     color-scheme: dark;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
+    scrollbar-color: var(--navy-700) var(--navy-950);
   }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
   }
   ::selection {
     background: oklch(0.828 0.111 230.3 / 0.35);
+    color: var(--cream);
+  }
+  /* Keyboard focus: a sky-blue ring that reads on navy. Mouse clicks don't show it. */
+  :focus-visible {
+    outline: 2px solid var(--sky);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+  [hidden] {
+    display: none !important;
   }
 }
 
-/* Fixed page backdrop: hero glow + faint dot grid over the navy. */
-@utility backdrop-texture {
-  background-image: var(--glow-hero), var(--glow-secondary),
-    radial-gradient(var(--dot-color) 1px, transparent 1.2px);
-  background-size: auto, auto, 22px 22px;
-  mask-image: linear-gradient(to bottom, black 0%, black 70%, transparent 100%);
-}
-
-/* Card whose thin border lights up sky-blue under the cursor (--mx/--my set from JS). */
-@utility spotlight {
-  position: relative;
-  isolation: isolate;
+/* The one container style: a quiet bordered panel. No glow, no hover tricks. */
+@utility panel {
   background-color: var(--card);
   border: 1px solid var(--border);
-  &::before {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    padding: 1px;
-    background: radial-gradient(
-      220px circle at var(--mx, 50%) var(--my, 50%),
-      var(--sky),
-      transparent 70%
-    );
-    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    mask-composite: exclude;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-    pointer-events: none;
-    z-index: 1;
-  }
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: radial-gradient(
-      320px circle at var(--mx, 50%) var(--my, 50%),
-      oklch(0.828 0.111 230.3 / 0.07),
-      transparent 70%
-    );
-    opacity: 0;
-    transition: opacity 0.3s ease;
-    pointer-events: none;
-    z-index: -1;
-  }
-  &:hover::before,
-  &:hover::after,
-  &:focus-within::before {
-    opacity: 1;
-  }
-}
-
-/* Slight 3D tilt driven by --rx/--ry; disabled for reduced motion and touch. */
-@utility tilt {
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
-    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  }
+  border-radius: var(--radius-md);
 }
 
 @utility no-scrollbar {
@@ -204,29 +113,57 @@
   }
 }
 
-/* Project header visuals */
-@utility visual-1 {
-  background: var(--gradient-visual-1);
+/* Sidebar menu: the ">" marker slides in next to the open section (desktop). */
+.nav-caret {
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
 }
-@utility visual-2 {
-  background: var(--gradient-visual-2);
+.nav-link[aria-current="page"] .nav-caret {
+  opacity: 1;
+  transform: none;
 }
-@utility visual-3 {
-  background: var(--gradient-visual-3);
-}
-@utility visual-4 {
-  background: var(--gradient-visual-4);
-}
-@utility visual-grid {
-  background-image: linear-gradient(oklch(0.944 0.015 257.2 / 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, oklch(0.944 0.015 257.2 / 0.07) 1px, transparent 1px);
-  background-size: 18px 18px;
-}
-
-@utility shadow-glow {
-  box-shadow: var(--shadow-glow);
+/* Phones: the open tab gets a sky underline instead. */
+@media (width < 64rem) {
+  .nav-link {
+    box-shadow: inset 0 -2px 0 transparent;
+    transition: color 150ms, box-shadow 180ms var(--ease-out);
+  }
+  .nav-link[aria-current="page"] {
+    box-shadow: inset 0 -2px 0 var(--sky);
+  }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  /* Switching sections: the new one rises in. */
+  .view:not([hidden]) {
+    animation: view-in 320ms var(--ease-out) both;
+  }
+  /* First load: header, then the menu, then the open section. */
+  .sidebar-in {
+    animation: view-in 500ms var(--ease-out) both;
+  }
+  nav[aria-label="Sections"] li {
+    animation: view-in 400ms var(--ease-out) both;
+  }
+  nav[aria-label="Sections"] li:nth-child(1) { animation-delay: 120ms; }
+  nav[aria-label="Sections"] li:nth-child(2) { animation-delay: 160ms; }
+  nav[aria-label="Sections"] li:nth-child(3) { animation-delay: 200ms; }
+  nav[aria-label="Sections"] li:nth-child(4) { animation-delay: 240ms; }
+  nav[aria-label="Sections"] li:nth-child(5) { animation-delay: 280ms; }
+  nav[aria-label="Sections"] li:nth-child(6) { animation-delay: 320ms; }
+}
+
+@keyframes view-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
 @keyframes letter-in {
   from {
     opacity: 0;
@@ -244,44 +181,6 @@
     opacity: 0;
   }
 }
-@keyframes pulse-dot {
-  0% {
-    box-shadow: 0 0 0 0 oklch(0.8 0.17 152 / 0.6);
-  }
-  100% {
-    box-shadow: 0 0 0 10px oklch(0.8 0.17 152 / 0);
-  }
-}
-@keyframes eq {
-  0%,
-  100% {
-    transform: scaleY(0.3);
-  }
-  50% {
-    transform: scaleY(1);
-  }
-}
-
-/* Scroll reveal of sections as they enter the viewport. */
-@keyframes reveal-up {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    [data-reveal] {
-      animation: reveal-up linear both;
-      animation-timeline: view();
-      animation-range: cover 0px cover 280px;
-    }
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -293,17 +192,82 @@
   }
 }
 
-/* Floating music player (bottom-right) */
+/* Music player: in the sidebar on desktop, a bar along the bottom on smaller screens. */
 @utility player-shell {
-  background-color: oklch(0.17 0.038 258 / 0.85);
+  background-color: oklch(0.17 0.038 258 / 0.97);
   border: 1px solid var(--border);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: var(--shadow-glow);
+  border-radius: var(--radius-md);
+  @media (width < 64rem) {
+    box-shadow: 0 10px 30px -10px oklch(0.08 0.03 260 / 0.8);
+  }
 }
 
 @utility volume-range {
   accent-color: var(--sky);
   height: 1rem;
   cursor: pointer;
+}
+
+/* Song position slider: a thin sky track that fills as the song plays. The knob shows on
+   hover, focus or touch screens; the input itself stays tall so it's easy to grab. */
+.seek-range {
+  appearance: none;
+  height: 1.25rem;
+  background: transparent;
+  cursor: pointer;
+}
+.seek-range:disabled {
+  cursor: default;
+}
+.seek-range::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--sky) var(--fill, 0%), var(--muted) var(--fill, 0%));
+}
+.seek-range::-moz-range-track {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--muted);
+}
+.seek-range::-moz-range-progress {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--sky);
+}
+.seek-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  margin-top: -4px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cream);
+  opacity: 0;
+  transition: opacity 150ms;
+}
+.seek-range::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cream);
+  opacity: 0;
+  transition: opacity 150ms;
+}
+.seek-range:not(:disabled):is(:hover, :focus-visible)::-webkit-slider-thumb {
+  opacity: 1;
+}
+.seek-range:not(:disabled):is(:hover, :focus-visible)::-moz-range-thumb {
+  opacity: 1;
+}
+@media (hover: none) {
+  .seek-range {
+    height: 1.75rem;
+  }
+  .seek-range:not(:disabled)::-webkit-slider-thumb {
+    opacity: 1;
+  }
+  .seek-range:not(:disabled)::-moz-range-thumb {
+    opacity: 1;
+  }
 }

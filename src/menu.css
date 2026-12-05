@@ -3,7 +3,9 @@
 .menu-name {
   font-family: "Doto", "Courier New", monospace;
   font-weight: 900;
-  color: var(--sky);
+  /* "Nightfall": a dark, muted navy-blue, chosen so the name is quieter than the sky-blue menu.
+     About 3.2:1 on the background, which is fine at this size (large display text). */
+  color: oklch(0.58 0.065 262);
   line-height: 0.95;
   letter-spacing: 0.02em;
   /* Phones: sized so "MINDANAO" (about 7.6em wide) always fits the screen. */

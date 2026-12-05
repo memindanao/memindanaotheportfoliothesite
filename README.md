@@ -5,7 +5,7 @@ My personal website, where I might upload stuff like projects or other stuff abo
 **Live:** https://personal-website-xi-liart-80.vercel.app
 
 ## What it is
-The homepage is a game-style menu, inspired by how Super Smash Bros. Melee's menus work, but in navy. Pick a section (About, Projects, Experience, Education, Resume, Contact) and it opens as its own screen.
+The homepage is a game-style menu, inspired by Super Smash Bros. Melee's menus, but in navy (my favorite color!). Pick a section (About, Projects, Experience, Education, Resume, Contact) and it opens as its own screen.
 
 - **Mouse:** hover to preview a section, click to open it.
 - **Keyboard:** ↑ ↓ to move, Enter to open, Esc to go back.

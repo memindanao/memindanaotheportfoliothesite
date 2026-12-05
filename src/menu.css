@@ -12,10 +12,10 @@
 .menu-name span {
   display: block; /* phones: EVAN / MINDANAO on two lines */
 }
-/* Background video, zoomed out: shown at 80% so more of the polygons fit, with the edges
+/* Background video, zoomed out: shown at 65% so the whole polygon pattern fits, with the edges
    fading into the navy so there's no hard border. */
 .bg-video {
-  transform: scale(0.8);
+  transform: scale(0.65);
   -webkit-mask-image: radial-gradient(ellipse 50% 50% at center, #000 65%, transparent 100%);
   mask-image: radial-gradient(ellipse 50% 50% at center, #000 65%, transparent 100%);
 }

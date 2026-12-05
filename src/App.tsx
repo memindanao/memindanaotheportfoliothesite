@@ -475,7 +475,7 @@ export default function App() {
     <div className="relative min-h-screen overflow-x-clip bg-background text-foreground">
       {/* Background: the original polygon video, dimmed, desktop only */}
       <video
-        className="bg-video pointer-events-none fixed inset-0 h-full w-full object-cover opacity-20 max-sm:hidden motion-reduce:hidden"
+        className="bg-video pointer-events-none fixed inset-0 h-full w-full object-cover opacity-30 max-sm:hidden motion-reduce:hidden"
         autoPlay
         loop
         muted

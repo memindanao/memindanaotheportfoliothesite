@@ -1,0 +1,208 @@
+/* Game-style menu (inspired by how Melee's menus work, in navy). Colours come from the tokens in styles.css. */
+
+.menu-name {
+  font-family: "Doto", "Courier New", monospace;
+  font-weight: 900;
+  color: var(--sky);
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  /* Phones: sized so "MINDANAO" (about 7.6em wide) always fits the screen. */
+  font-size: clamp(2rem, calc((100vw - 2.75rem) / 7.8), 4rem);
+}
+.menu-name span {
+  display: block; /* phones: EVAN / MINDANAO on two lines */
+}
+@media (width >= 64rem) {
+  .menu-name {
+    font-size: clamp(3.5rem, 2rem + 3vw, 5rem);
+  }
+  .menu-name span {
+    display: inline;
+  }
+  .menu-name span + span {
+    margin-left: 0.35em;
+  }
+}
+
+/* Hybrid type: Michroma for short UI text (menu, headings, titles, tags, dates, labels, buttons),
+   Courier New (the body font) for anything you read as a sentence. */
+.menu-label,
+.menu-opt,
+.menu-back,
+.menu-title,
+.menu-blurb,
+.ui,
+.menu-player [aria-live] > p:first-child {
+  font-family: "Michroma", "Courier New", monospace;
+  /* Michroma has one weight and no italic: never let the browser fake them. */
+  font-weight: 400;
+  font-style: normal;
+  font-synthesis: none;
+}
+.ui {
+  letter-spacing: 0.02em;
+}
+/* Small labels and dates read better as caps at Michroma's width. */
+.ui-caps {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.menu-label {
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.menu-title {
+  font-size: clamp(1.4rem, 1rem + 1.6vw, 2.2rem);
+  line-height: 1.2;
+  color: var(--cream);
+}
+
+/* A slanted menu option. The panel leans; the text inside stands upright. */
+.menu-opt {
+  display: block;
+  transform: skewX(-12deg);
+  border: 1px solid var(--navy-700);
+  border-radius: 3px;
+  background: oklch(0.17 0.038 258 / 0.85);
+  color: var(--muted-foreground);
+  min-height: 48px;
+  padding: 0.7rem 1.25rem;
+  font-size: clamp(0.9rem, 0.8rem + 0.4vw, 1.1rem);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    transform 180ms var(--ease-out),
+    color 150ms,
+    border-color 150ms,
+    background-color 150ms;
+}
+.menu-opt > span {
+  display: inline-block;
+  transform: skewX(12deg);
+}
+.menu-opt-on {
+  color: var(--sky);
+  border-color: var(--sky);
+  background: oklch(0.828 0.111 230.3 / 0.12);
+}
+/* Desktop: the selected option slides out to the right. */
+@media (width >= 64rem) {
+  .menu-opt-on {
+    transform: skewX(-12deg) translateX(1.5rem);
+  }
+}
+.menu-caret {
+  display: inline-block;
+  width: 0;
+  opacity: 0;
+  overflow: hidden;
+  vertical-align: bottom;
+  transition:
+    width 180ms var(--ease-out),
+    opacity 150ms;
+}
+.menu-opt-on .menu-caret {
+  width: 1.4em;
+  opacity: 1;
+}
+.menu-opt:active {
+  background: oklch(0.828 0.111 230.3 / 0.22);
+}
+
+/* Preview panel and description box */
+.menu-preview {
+  border: 1px solid var(--navy-700);
+  border-radius: 6px;
+  background: oklch(0.17 0.038 258 / 0.7);
+  padding: 1.75rem;
+  align-self: start;
+  min-height: 18rem;
+}
+.menu-blurb {
+  transform: skewX(-8deg);
+  border: 1px solid var(--navy-700);
+  border-radius: 3px;
+  background: oklch(0.16 0.036 258 / 0.9);
+  padding: 0.9rem 1.5rem;
+  color: var(--cream);
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+}
+.menu-blurb > p {
+  transform: skewX(8deg);
+}
+.menu-hint {
+  margin-top: 0.75rem;
+  text-align: right;
+}
+
+.menu-back {
+  display: inline-block;
+  transform: skewX(-12deg);
+  border: 1px solid var(--navy-700);
+  border-radius: 3px;
+  padding: 0.6rem 1.1rem;
+  min-height: 44px;
+  color: var(--muted-foreground);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition:
+    color 150ms,
+    border-color 150ms;
+}
+.menu-back > span {
+  display: inline-block;
+  transform: skewX(12deg);
+}
+.menu-back:hover {
+  color: var(--sky);
+  border-color: var(--sky);
+}
+
+/* Motion: options slide in one after another, screens slide across, previews swap. */
+@media (prefers-reduced-motion: no-preference) {
+  .menu-item {
+    animation: menu-slide-in 420ms var(--ease-out) both;
+  }
+  .menu-screen .menu-name {
+    animation: view-in 500ms var(--ease-out) both;
+  }
+  .menu-detail {
+    animation: menu-detail-in 320ms var(--ease-out) both;
+  }
+  .menu-preview-in {
+    animation: view-in 220ms var(--ease-out) both;
+  }
+  .menu-blurb-in {
+    animation: menu-type 260ms var(--ease-out) both;
+  }
+}
+@keyframes menu-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-2.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes menu-detail-in {
+  from {
+    opacity: 0;
+    transform: translateX(3rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes menu-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}

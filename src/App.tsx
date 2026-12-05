@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 import {
   DISCORD,
@@ -19,26 +19,108 @@ import {
   skills,
 } from "@/lib/content";
 import { MusicPlayer } from "@/components/MusicPlayer";
-import { SideNav, useView, type ViewId } from "@/components/SideNav";
 import { SocialIcon } from "@/components/SocialIcon";
-import { TypedName } from "@/components/TypedName";
 
-const chip = "rounded border bg-navy-950/60 px-2.5 py-1 text-xs text-foreground";
-const linkChip = `${chip} transition-colors hover:border-primary hover:text-primary`;
-const tileTitle = "text-base font-bold text-foreground";
-const smallNote = "text-xs text-muted-foreground";
+// Type: Michroma (class "ui") for short UI text such as titles, tags, dates and labels.
+// Courier New, the body font, for anything read as a sentence. See menu.css.
 
-// One section of the right-hand panel. Every view is in the page; only the open one is shown.
-function View({ id, view, title, children }: { id: ViewId; view: ViewId; title: string; children: ReactNode }) {
-  return (
-    <section id={`view-${id}`} aria-labelledby={`h-${id}`} hidden={view !== id} className="view">
-      <h2 id={`h-${id}`} className="text-[1.75rem] font-bold leading-tight tracking-tight text-foreground sm:text-3xl">
-        {title}
-      </h2>
-      <div className="mt-8">{children}</div>
-    </section>
-  );
+export type Id = (typeof sections)[number]["id"];
+
+// The description box reads out the selected option.
+const blurb: Record<Id, string> = {
+  about: "A bit about me",
+  projects: "A few course projects and side builds",
+  experience: "Where I've worked",
+  education: "Education",
+  resume: "Everything on this site, condensed into one PDF.",
+  contact: "Contact",
+};
+
+const ids = sections.map((s) => s.id) as Id[];
+const label = (id: Id) => sections.find((s) => s.id === id)!.label;
+const openFromHash = (): Id | null => {
+  if (typeof window === "undefined") return null;
+  const h = window.location.hash.slice(1);
+  return (ids as string[]).includes(h) ? (h as Id) : null;
+};
+
+const chip = "ui rounded border bg-navy-950/60 px-2.5 py-1 text-xs text-foreground";
+// Honourable mentions keep Courier New: the album and game names are set in italics.
+const mentionChip =
+  "rounded border bg-navy-950/60 px-2.5 py-1 text-xs text-foreground transition-colors hover:border-primary hover:text-primary";
+const tileTitle = "ui text-sm text-foreground";
+const smallLabel = "ui ui-caps text-[11px] text-muted-foreground";
+
+// ---------- the preview panel beside the menu (desktop) ----------
+
+function Preview({ id }: { id: Id }) {
+  switch (id) {
+    case "about":
+      return (
+        <div className="flex gap-5">
+          <img src={PHOTO_URL} alt="" width={112} height={112} className="h-28 w-28 shrink-0 rounded border object-cover" />
+          <dl className="space-y-2 text-sm">
+            {facts.slice(0, 4).map((f) => (
+              <div key={f.label}>
+                <dt className={smallLabel}>{f.label}</dt>
+                <dd className="text-foreground">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      );
+    case "projects":
+      return (
+        <ul className="space-y-3">
+          {projects.map((p) => (
+            <li key={p.title}>
+              <p className="ui text-sm text-foreground">{p.title}</p>
+              <p className="ui text-[11px] text-muted-foreground">{p.tags.join(" · ")}</p>
+            </li>
+          ))}
+        </ul>
+      );
+    case "experience":
+      return (
+        <ul className="space-y-3">
+          {experience.map((e) => (
+            <li key={e.role}>
+              <p className="ui text-sm text-foreground">{e.role}</p>
+              <p className="text-xs text-muted-foreground">
+                {e.org} · <span className="ui text-primary">{e.dates}</span>
+              </p>
+            </li>
+          ))}
+        </ul>
+      );
+    case "education":
+      return (
+        <ul className="space-y-3">
+          {education.map((s) => (
+            <li key={s.school}>
+              <p className="ui text-sm text-foreground">{s.school}</p>
+              <p className="ui text-xs text-primary">{s.dates}</p>
+            </li>
+          ))}
+        </ul>
+      );
+    case "resume":
+      return <p className="text-sm text-muted-foreground">One PDF, opens in a new tab.</p>;
+    case "contact":
+      return (
+        <ul className="space-y-2 text-sm">
+          {contacts.map((c) => (
+            <li key={c.url} className="flex items-center gap-3 text-foreground">
+              <SocialIcon kind={c.kind} className="h-4 w-4 shrink-0 text-primary" />
+              {c.label}
+            </li>
+          ))}
+        </ul>
+      );
+  }
 }
+
+// ---------- About ----------
 
 // "On repeat" tile: one of the top 3 albums, picked at random on every page load.
 // Picked in an effect so server and browser markup match; hidden until then to avoid a visible swap.
@@ -63,11 +145,11 @@ function OnRepeat() {
       />
       <div className="flex min-w-0 flex-col">
         <h3 className={tileTitle}>On repeat</h3>
-        <p className={`${smallNote} mt-2`}>#{a.rank} album</p>
+        <p className={`${smallLabel} mt-2`}>#{a.rank} album</p>
         <p className="font-bold text-foreground">{a.title}</p>
         <p className="text-sm text-muted-foreground">{a.artist}</p>
         <p className="mt-2 text-sm text-primary">♪ Favourite song: {a.song}</p>
-        <span className="mt-3 text-sm text-muted-foreground transition-colors group-hover:text-primary md:mt-auto md:pt-3">
+        <span className="ui mt-3 text-xs text-muted-foreground transition-colors group-hover:text-primary md:mt-auto md:pt-3">
           Listen on Spotify ↗
         </span>
       </div>
@@ -75,22 +157,33 @@ function OnRepeat() {
   );
 }
 
-function About({ view }: { view: ViewId }) {
+function About() {
   return (
-    <View id="about" view={view} title="A bit about me">
+    <div className="space-y-10">
+      <div className="flex items-start gap-5">
+        <img
+          src={PHOTO_URL}
+          alt="Photo of Evan Mindanao"
+          width={112}
+          height={112}
+          className="h-20 w-20 shrink-0 rounded-md border object-cover sm:h-28 sm:w-28"
+        />
+        <p className="max-w-md text-[15px] leading-relaxed text-muted-foreground">{TAGLINE}</p>
+      </div>
+
       <dl className="grid gap-x-10 sm:grid-cols-2">
         {facts.map((f) => (
           <div key={f.label} className="min-w-0 border-t py-3">
-            <dt className={smallNote}>{f.label}</dt>
+            <dt className={smallLabel}>{f.label}</dt>
             <dd className="mt-0.5 leading-relaxed text-foreground">{f.value}</dd>
           </div>
         ))}
       </dl>
 
-      <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-6">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-6">
         <OnRepeat />
 
-        <div id="albums" className="panel p-5 md:col-span-4">
+        <div className="panel p-5 md:col-span-4">
           <h3 className={tileTitle}>My top 3 albums</h3>
           <p className="mt-1 text-sm text-muted-foreground">The three albums I keep coming back to, and my favourite track from each:</p>
           <ul className="mt-3 space-y-1">
@@ -100,7 +193,7 @@ function About({ view }: { view: ViewId }) {
                   <img src={a.cover} alt={`${a.title} by ${a.artist}, album cover`} width={48} height={48} className="h-12 w-12 shrink-0 rounded object-cover" />
                   <div className="min-w-0">
                     <p className="truncate text-sm font-bold text-foreground">
-                      <span className="text-primary">#{a.rank}</span> {a.title}
+                      <span className="ui font-normal text-primary">#{a.rank}</span> {a.title}
                     </p>
                     <p className="truncate text-xs text-muted-foreground">
                       {a.artist} · ♪ {a.song}
@@ -111,17 +204,17 @@ function About({ view }: { view: ViewId }) {
               </li>
             ))}
           </ul>
-          <p className={`${smallNote} mt-4`}>Honourable mentions</p>
+          <p className={`${smallLabel} mt-4`}>Honourable mentions</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {albumMentions.map((m) => (
-              <a key={m.url} href={m.url} target="_blank" rel="noreferrer" className={linkChip}>
+              <a key={m.url} href={m.url} target="_blank" rel="noreferrer" className={mentionChip}>
                 <em>{m.title}</em> · {m.artist}
               </a>
             ))}
           </div>
         </div>
 
-        <div id="games" className="panel p-5 md:col-span-4">
+        <div className="panel p-5 md:col-span-4">
           <h3 className={tileTitle}>My top 3 games</h3>
           <ol className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
             {games.map((g) => (
@@ -129,15 +222,15 @@ function About({ view }: { view: ViewId }) {
                 <div className="flex h-12 w-full items-center justify-center sm:h-16">
                   <img src={g.image} alt={g.alt} className="max-h-full max-w-full object-contain" />
                 </div>
-                <p className="text-xs text-primary">#{g.rank}</p>
+                <p className="ui text-xs text-primary">#{g.rank}</p>
                 <p className="text-xs font-bold leading-snug text-foreground sm:text-sm">{g.title}</p>
               </li>
             ))}
           </ol>
-          <p className={`${smallNote} mt-4`}>Honourable mentions</p>
+          <p className={`${smallLabel} mt-4`}>Honourable mentions</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {gameMentions.map((m) => (
-              <a key={m.url} href={m.url} target="_blank" rel="noreferrer" className={linkChip}>
+              <a key={m.url} href={m.url} target="_blank" rel="noreferrer" className={mentionChip}>
                 <em>{m.title}</em>
               </a>
             ))}
@@ -146,7 +239,7 @@ function About({ view }: { view: ViewId }) {
 
         <div className="panel flex flex-col p-5 md:col-span-2">
           <h3 className={tileTitle}>Currently building</h3>
-          <p className="mt-3 font-bold text-primary">Course Scraper</p>
+          <p className="ui mt-3 text-sm text-primary">Course Scraper</p>
           <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
             FastAPI + PostgreSQL backend for Carleton courses, with watchlists and seat alerts. Deployment is the next step.
           </p>
@@ -156,12 +249,12 @@ function About({ view }: { view: ViewId }) {
           </div>
         </div>
 
-        <div id="skills" className="panel p-5 md:col-span-6">
+        <div className="panel p-5 md:col-span-6">
           <h3 className={tileTitle}>Skills</h3>
           <div className="mt-4 grid gap-5 sm:grid-cols-3">
             {skills.map((s) => (
               <div key={s.group}>
-                <h4 className="text-sm text-muted-foreground">{s.group}</h4>
+                <h4 className={smallLabel}>{s.group}</h4>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {s.items.map((i) => (
                     <span key={i} className={chip}>
@@ -174,20 +267,198 @@ function About({ view }: { view: ViewId }) {
           </div>
         </div>
       </div>
-    </View>
+    </div>
   );
 }
 
+// ---------- what each option opens ----------
+
+export function Detail({ id }: { id: Id }) {
+  switch (id) {
+    case "about":
+      return <About />;
+    case "projects":
+      return (
+        <ol className="border-b">
+          {projects.map((p) => (
+            <li key={p.title} className="border-t py-6">
+              <article>
+                <h3 className="ui text-base text-foreground">{p.title}</h3>
+                <ul aria-label="Tech used" className="mt-2 flex flex-wrap gap-1.5">
+                  {p.tags.map((t) => (
+                    <li key={t} className={chip}>
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+                <ul className="mt-3 max-w-[65ch] list-disc space-y-1 pl-5 text-[15px] leading-relaxed text-muted-foreground marker:text-primary">
+                  {p.points.map((pt) => (
+                    <li key={pt}>{pt}</li>
+                  ))}
+                </ul>
+              </article>
+            </li>
+          ))}
+        </ol>
+      );
+    case "experience":
+      return (
+        <ol className="border-b">
+          {experience.map((e) => (
+            <li key={e.role} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t py-5">
+              <div>
+                <h3 className="ui text-base text-foreground">{e.role}</h3>
+                <p className="text-sm text-muted-foreground">{e.org}</p>
+              </div>
+              <p className="ui text-xs text-primary">{e.dates}</p>
+            </li>
+          ))}
+        </ol>
+      );
+    case "education":
+      return (
+        <div className="space-y-4">
+          {education.map((s) => (
+            <article key={s.school} className="panel p-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-6">
+                <h3 className="ui text-base text-foreground">{s.school}</h3>
+                <p className="ui text-xs text-primary">{s.dates}</p>
+              </div>
+              {s.degree && <p className="mt-1 text-sm text-muted-foreground">{s.degree}</p>}
+              {s.courses.length > 0 && (
+                <>
+                  <h4 className={`${smallLabel} mt-5`}>Relevant courses</h4>
+                  <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+                    {s.courses.map((c) => (
+                      <li key={c.code} className="rounded border bg-navy-950/60 p-3">
+                        <p className="ui text-xs text-primary">{c.code}</p>
+                        <p className="text-sm text-foreground">{c.name}</p>
+                        <p className="text-xs text-muted-foreground">{c.status}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </article>
+          ))}
+        </div>
+      );
+    case "resume":
+      // Opens the PDF in a new tab, where the browser's own viewer can save or print it.
+      return (
+        <a href={RESUME_URL} target="_blank" rel="noreferrer" className="menu-opt menu-opt-on inline-block px-6 py-3 text-sm">
+          <span>View my resume (PDF)</span>
+        </a>
+      );
+    case "contact":
+      return (
+        <ul className="border-b">
+          {contacts.map((c) => (
+            <li key={c.url} className="border-t">
+              <a
+                href={c.url}
+                target={c.kind === "email" ? undefined : "_blank"}
+                rel="noreferrer"
+                className="group flex items-center gap-4 py-4 text-foreground transition-colors hover:text-primary"
+              >
+                <SocialIcon kind={c.kind} className="h-[18px] w-[18px] shrink-0 text-primary" />
+                <span className="min-w-0 truncate">{c.label}</span>
+                <span aria-hidden="true" className="ml-auto shrink-0 text-muted-foreground transition-colors group-hover:text-primary">
+                  {c.kind === "email" ? "→" : "↗"}
+                </span>
+              </a>
+            </li>
+          ))}
+          <li className="flex items-center gap-4 border-t py-4 text-foreground">
+            <SocialIcon kind="discord" className="h-[18px] w-[18px] shrink-0 text-primary" />
+            Discord: {DISCORD}
+          </li>
+        </ul>
+      );
+  }
+}
+
+// ---------- screens ----------
+
+function Name() {
+  return (
+    <div>
+      <p className="ui text-sm text-primary">Hey, I'm</p>
+      <h1 className="menu-name" aria-label="Evan Mindanao">
+        <span aria-hidden="true">EVAN</span>
+        <span aria-hidden="true">MINDANAO</span>
+      </h1>
+    </div>
+  );
+}
+
+function Hint({ children }: { children: ReactNode }) {
+  return <p className="menu-hint text-xs text-muted-foreground max-lg:hidden">{children}</p>;
+}
+
 export default function App() {
-  const view = useView();
-  const current = sections.find((s) => s.id === view)!;
+  const [selected, setSelected] = useState<Id>(() => openFromHash() ?? "about");
+  const [open, setOpen] = useState<Id | null>(() => openFromHash());
+  const buttons = useRef<Record<string, HTMLButtonElement | null>>({});
 
   useEffect(() => {
-    document.title = view === "about" ? "Evan Mindanao" : `${current.label} · Evan Mindanao`;
-  }, [view, current.label]);
+    document.title = open ? `${label(open)} · Evan Mindanao` : "Evan Mindanao · Computer Science Student";
+  }, [open]);
+
+  // The open screen lives in the URL hash, so the browser's Back button closes it.
+  useEffect(() => {
+    const sync = () => {
+      const id = openFromHash();
+      setOpen(id);
+      if (id) setSelected(id);
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+
+  const go = useCallback((id: Id | null) => {
+    window.location.hash = id ?? "";
+    if (!id) history.replaceState(null, "", window.location.pathname);
+    setOpen(id);
+    if (id) setSelected(id);
+  }, []);
+
+  // Back on the menu (not on first load): put keyboard focus on the option that was open.
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    if (!open) buttons.current[selected]?.focus({ preventScroll: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  // Arrow keys move, Enter opens (native button), Esc / Backspace goes back.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement) return;
+      if (open) {
+        if (e.key === "Escape" || e.key === "Backspace") {
+          e.preventDefault();
+          go(null);
+        }
+        return;
+      }
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+      e.preventDefault();
+      const i = ids.indexOf(selected);
+      const next = ids[(i + (e.key === "ArrowDown" ? 1 : ids.length - 1)) % ids.length]!;
+      setSelected(next);
+      buttons.current[next]?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, selected, go]);
 
   return (
-    <div className="relative min-h-screen bg-background text-foreground">
+    <div className="relative min-h-screen overflow-x-clip bg-background text-foreground">
       {/* Background: the original polygon video, dimmed, desktop only */}
       <video
         className="pointer-events-none fixed inset-0 h-full w-full object-cover opacity-20 max-sm:hidden motion-reduce:hidden"
@@ -202,147 +473,81 @@ export default function App() {
         <source src="/bg-poly.mp4" type="video/mp4" />
       </video>
 
-      <div className="relative z-10 flex min-h-screen flex-col lg:block">
-        {/* Sidebar on desktop. On phones its parts flow into the page: header, sticky tabs, then the open section. */}
-        <aside className="max-lg:contents lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-80 lg:flex-col lg:overflow-y-auto lg:border-r lg:bg-navy-950/85 lg:px-8 lg:py-8 lg:tall:py-10">
-          <header className="sidebar-in px-5 pb-6 pt-8 max-lg:order-1 sm:px-8 lg:p-0">
-            <div className="flex items-center gap-4 lg:tall:flex-col lg:tall:items-start">
-              <img
-                src={PHOTO_URL}
-                alt="Photo of Evan Mindanao"
-                width={112}
-                height={112}
-                className="h-16 w-16 shrink-0 rounded-md border object-cover sm:h-20 sm:w-20 lg:h-16 lg:w-16 lg:tall:h-28 lg:tall:w-28"
-              />
-              <div className="min-w-0">
-                <p className="text-sm text-primary">Hey, I'm</p>
-                <h1 className="text-[1.6rem] font-bold leading-tight tracking-tight text-foreground lg:text-[1.35rem] lg:tall:text-[1.7rem]">
-                  <TypedName text="Evan Mindanao" />
-                </h1>
-              </div>
+      <div className="relative z-10 mx-auto flex min-h-screen max-w-6xl flex-col px-5 pb-32 pt-10 sm:px-8 lg:px-12 lg:pb-10 lg:pt-12">
+        {!open ? (
+          <div key="menu" className="menu-screen flex flex-1 flex-col">
+            <Name />
+
+            <div className="mt-8 grid flex-1 gap-8 lg:mt-12 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-12">
+              <nav aria-label="Main menu">
+                <ul className="space-y-2.5 lg:space-y-3">
+                  {ids.map((id, i) => {
+                    const on = selected === id;
+                    return (
+                      <li key={id} className="menu-item" style={{ animationDelay: `${120 + i * 55}ms` }}>
+                        <button
+                          type="button"
+                          ref={(el) => {
+                            buttons.current[id] = el;
+                          }}
+                          onMouseEnter={() => setSelected(id)}
+                          onFocus={() => setSelected(id)}
+                          onClick={() => go(id)}
+                          aria-describedby="menu-blurb"
+                          className={`menu-opt w-full text-left ${on ? "menu-opt-on" : ""}`}
+                        >
+                          <span>
+                            <span aria-hidden="true" className="menu-caret">
+                              &gt;
+                            </span>
+                            {label(id)}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </nav>
+
+              {/* Desktop: preview of the selected option */}
+              <section aria-label={`${label(selected)} preview`} className="menu-preview max-lg:hidden">
+                <div key={selected} className="menu-preview-in">
+                  <p className="menu-label mb-4 text-xs text-primary">{label(selected)}</p>
+                  <Preview id={selected} />
+                </div>
+              </section>
             </div>
-            <p className="mt-4 max-w-md text-[15px] leading-relaxed text-muted-foreground lg:text-sm lg:tall:text-[15px]">{TAGLINE}</p>
-          </header>
 
-          <SideNav view={view} />
-
-          <div className="max-lg:order-5 lg:mt-auto lg:pt-6 lg:tall:pt-10">
-            <MusicPlayer />
-            <p className="mt-4 text-xs text-muted-foreground max-lg:hidden">© 2026 Evan Mindanao</p>
-          </div>
-        </aside>
-
-        <main className="order-3 min-w-0 flex-1 px-5 pb-12 pt-10 sm:px-8 lg:ml-80 lg:px-16 lg:pb-20 lg:pt-16">
-          <div className="max-w-3xl">
-            <About view={view} />
-
-            <View id="projects" view={view} title="A few course projects and side builds">
-              <ol className="border-b">
-                {projects.map((p) => (
-                  <li key={p.title} className="border-t py-7">
-                    <article>
-                      <h3 className="text-lg font-bold leading-snug text-foreground sm:text-xl">{p.title}</h3>
-                      <ul aria-label="Tech used" className="mt-3 flex flex-wrap gap-1.5">
-                        {p.tags.map((t) => (
-                          <li key={t} className={chip}>
-                            {t}
-                          </li>
-                        ))}
-                      </ul>
-                      <ul className="mt-4 max-w-[65ch] list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-muted-foreground marker:text-primary">
-                        {p.points.map((pt) => (
-                          <li key={pt}>{pt}</li>
-                        ))}
-                      </ul>
-                    </article>
-                  </li>
-                ))}
-              </ol>
-            </View>
-
-            <View id="experience" view={view} title="Where I've worked">
-              <ol className="border-b">
-                {experience.map((e) => (
-                  <li key={e.role} className="grid gap-x-6 gap-y-1 border-t py-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline">
-                    <div className="min-w-0">
-                      <h3 className="text-lg font-bold text-foreground">{e.role}</h3>
-                      <p className="mt-0.5 text-sm text-muted-foreground">{e.org}</p>
-                    </div>
-                    <p className="text-sm tabular-nums text-primary sm:order-first sm:col-start-2 sm:row-start-1">{e.dates}</p>
-                  </li>
-                ))}
-              </ol>
-            </View>
-
-            <View id="education" view={view} title="Education">
-              <div className="space-y-4">
-                {education.map((s) => (
-                  <article key={s.school} className="panel p-5 sm:p-6">
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                      <h3 className="text-lg font-bold text-foreground sm:text-xl">{s.school}</h3>
-                      <p className="text-sm text-primary">{s.dates}</p>
-                    </div>
-                    {s.degree && <p className="mt-1 text-sm text-muted-foreground">{s.degree}</p>}
-                    {s.courses.length > 0 && (
-                      <>
-                        <h4 className="mt-5 text-sm text-muted-foreground">Relevant courses</h4>
-                        <ul className="mt-2 grid gap-2 sm:grid-cols-2">
-                          {s.courses.map((c) => (
-                            <li key={c.code} className="rounded border bg-navy-950/60 p-3">
-                              <p className="text-xs text-primary">{c.code}</p>
-                              <p className="text-sm text-foreground">{c.name}</p>
-                              <p className="mt-1 text-xs text-muted-foreground">{c.status}</p>
-                            </li>
-                          ))}
-                        </ul>
-                      </>
-                    )}
-                  </article>
-                ))}
+            <div className="mt-8 max-lg:hidden lg:pr-[21.5rem]">
+              <div className="menu-blurb">
+                <p id="menu-blurb">
+                  <span key={selected} className="menu-blurb-in inline-block">
+                    {blurb[selected]}
+                  </span>
+                </p>
               </div>
-            </View>
-
-            <View id="resume" view={view} title="Resume">
-              <p className="text-muted-foreground">Everything on this site, condensed into one PDF.</p>
-              {/* Opens the PDF in a new tab, where the browser's own viewer can save or print it. */}
-              <a
-                href={RESUME_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-5 inline-flex items-center rounded bg-primary px-5 py-3 font-bold text-primary-foreground transition-colors hover:bg-cream"
-              >
-                View my resume (PDF)
-              </a>
-            </View>
-
-            <View id="contact" view={view} title="Contact">
-              <ul className="border-b">
-                {contacts.map((c) => (
-                  <li key={c.url} className="border-t">
-                    <a
-                      href={c.url}
-                      target={c.kind === "email" ? undefined : "_blank"}
-                      rel="noreferrer"
-                      className="group flex items-center gap-4 py-4 text-foreground transition-colors hover:text-primary"
-                    >
-                      <SocialIcon kind={c.kind} className="h-[18px] w-[18px] shrink-0 text-primary" />
-                      <span className="min-w-0 truncate">{c.label}</span>
-                      <span aria-hidden="true" className="ml-auto shrink-0 text-muted-foreground transition-colors group-hover:text-primary">
-                        {c.kind === "email" ? "→" : "↗"}
-                      </span>
-                    </a>
-                  </li>
-                ))}
-                <li className="flex items-center gap-4 border-t py-4 text-foreground">
-                  <SocialIcon kind="discord" className="h-[18px] w-[18px] shrink-0 text-primary" />
-                  Discord: {DISCORD}
-                </li>
-              </ul>
-            </View>
+              <Hint>↑ ↓ move · Enter open · Esc back · or just click</Hint>
+            </div>
           </div>
-        </main>
+        ) : (
+          <div key={open} className="menu-detail">
+            <button type="button" onClick={() => go(null)} className="menu-back text-sm">
+              <span>&lt; Back</span>
+            </button>
+            <h2 className="menu-title mt-6">{label(open)}</h2>
+            {blurb[open] !== label(open) && <p className="mt-2 text-muted-foreground">{blurb[open]}</p>}
+            <div className="mt-8 max-w-3xl">
+              <Detail id={open} />
+            </div>
+            <Hint>Esc back</Hint>
+          </div>
+        )}
 
-        <footer className="order-4 px-5 pb-32 text-xs text-muted-foreground sm:px-8 lg:hidden">© 2026 Evan Mindanao</footer>
+        <footer className="mt-10 text-xs text-muted-foreground lg:mt-8">© 2026 Evan Mindanao</footer>
+      </div>
+
+      <div className="menu-player lg:fixed lg:bottom-5 lg:right-5 lg:z-40 lg:w-80">
+        <MusicPlayer />
       </div>
     </div>
   );

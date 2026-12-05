@@ -1,12 +1,10 @@
 /*
  * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
- * Keep every @import in this top block. Font is Courier New everywhere, so no web fonts load.
+ * Keep every @import in this top block. Body text is Courier New (a system font); the two
+ * display fonts, Doto and Michroma, are bundled from @fontsource in main.tsx.
  */
 @import "tailwindcss" source(none);
 @source "../src";
-
-/* Screens tall enough for the roomier sidebar; shorter laptops get a compact one. */
-@custom-variant tall (@media (min-height: 860px));
 
 /*
  * Navy portfolio design system. Every colour is an oklch token on :root and is
@@ -37,9 +35,6 @@
   --color-navy-700: var(--navy-700);
   --color-cream: var(--cream);
   --color-sky: var(--sky);
-
-  --animate-letter-in: letter-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  --animate-caret: caret 1s steps(1) 8;
 }
 
 :root {
@@ -113,47 +108,6 @@
   }
 }
 
-/* Sidebar menu: the ">" marker slides in next to the open section (desktop). */
-.nav-caret {
-  opacity: 0;
-  transform: translateX(-6px);
-  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
-}
-.nav-link[aria-current="page"] .nav-caret {
-  opacity: 1;
-  transform: none;
-}
-/* Phones: the open tab gets a sky underline instead. */
-@media (width < 64rem) {
-  .nav-link {
-    box-shadow: inset 0 -2px 0 transparent;
-    transition: color 150ms, box-shadow 180ms var(--ease-out);
-  }
-  .nav-link[aria-current="page"] {
-    box-shadow: inset 0 -2px 0 var(--sky);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  /* Switching sections: the new one rises in. */
-  .view:not([hidden]) {
-    animation: view-in 320ms var(--ease-out) both;
-  }
-  /* First load: header, then the menu, then the open section. */
-  .sidebar-in {
-    animation: view-in 500ms var(--ease-out) both;
-  }
-  nav[aria-label="Sections"] li {
-    animation: view-in 400ms var(--ease-out) both;
-  }
-  nav[aria-label="Sections"] li:nth-child(1) { animation-delay: 120ms; }
-  nav[aria-label="Sections"] li:nth-child(2) { animation-delay: 160ms; }
-  nav[aria-label="Sections"] li:nth-child(3) { animation-delay: 200ms; }
-  nav[aria-label="Sections"] li:nth-child(4) { animation-delay: 240ms; }
-  nav[aria-label="Sections"] li:nth-child(5) { animation-delay: 280ms; }
-  nav[aria-label="Sections"] li:nth-child(6) { animation-delay: 320ms; }
-}
-
 @keyframes view-in {
   from {
     opacity: 0;
@@ -164,24 +118,6 @@
     transform: none;
   }
 }
-@keyframes letter-in {
-  from {
-    opacity: 0;
-    transform: translateY(0.35em);
-    filter: blur(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
-}
-@keyframes caret {
-  50% {
-    opacity: 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
@@ -192,7 +128,7 @@
   }
 }
 
-/* Music player: in the sidebar on desktop, a bar along the bottom on smaller screens. */
+/* Music player: bottom-right corner on desktop, a bar along the bottom on smaller screens. */
 @utility player-shell {
   background-color: oklch(0.17 0.038 258 / 0.97);
   border: 1px solid var(--border);
